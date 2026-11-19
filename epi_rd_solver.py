@@ -64,21 +64,24 @@ def FiniteDiffSolver(L, T, nx):
     R = np.zeros((nt, nx))
     B = np.zeros((nt, nx))
 
-    #Spatial grid for initial conditions
+    # Spatial grid for initial conditions
     x = np.linspace(0, L, nx)
-    H_x = 0.5 + 0.25 * np.cos(2 * x)
+    
+    # H_x = 0.5 + 0.25 * np.cos(2 * x)
+    H_x = np.ones(nx)
 
-    #Initial Conditions (Wang 2022) pg 16
+    # Initial Conditions (Wang 2022) pg 16
     S[0, :] = (Lambda / mu) - 500 * np.cos(2 * x) 
     I[0, :] = 1 - np.cos(2 * x)
     R[0, :] = np.zeros(nx)
-    B[0, :] = 0.5 - 0.3 * np.cos(2 * x)
+    B[0, :] = 0.5 - 0.3 * np.cos(2 * x) 
     
     #Temporal Loop 
     for n in range(nt - 1):
         #Seasonality Function
-        T_t = 0.5 + 0.25 * np.sin(2 * np.pi * t_array[n] / 12.0) #Wang 2022 pg 15
-        
+        # T_t = 0.5 + 0.25 * np.sin(2 * np.pi * t_array[n] / 12.0) #Wang 2022 pg 15
+        T_t = 1.0
+
         # m_I = I[n, :] / (I[n, :] + M) # Wang 2022 pg 16
         # alpha_t = alpha * (1 - b_factor * m_I) * H_x * T_t 
         # beta_t = beta * (1 - b_factor * m_I) * H_x * T_t #Wu 2024
@@ -89,7 +92,8 @@ def FiniteDiffSolver(L, T, nx):
         alpha_t = alpha * H_x * T_t
         beta_t = beta * H_x * T_t #Wu 2024 pg 30
         zi_t = zi * H_x * T_t #Wang 2022
-        g_t = g0 + g1 * np.sin(np.pi * t_array[n] / 6.0) #Wang 2022 / Wu 2024 (pg 15)
+        # g_t = g0 + g1 * np.sin(np.pi * t_array[n] / 6.0) #Wang 2022 / Wu 2024 (pg 15)
+        g_t = g0
 
         #Spatial Update for interior nodes (1 to nx-2)
         dS = c1 * (S[n, 2:] - 2*S[n, 1:-1] + S[n, :-2]) / (dx**2) + Reaction1(S[n, 1:-1], I[n, 1:-1], B[n, 1:-1], alpha_t[1:-1], beta_t[1:-1])
@@ -133,9 +137,11 @@ def graphResults(L, nx, S, I, R, B, t_array):
     elev_angle, azim_angle = 30, -135
 
     ax1 = fig.add_subplot(2, 2, 1, projection='3d')
+    surf1 = ax1.plot_surface(X, T_mesh, S, cmap='turbo', edgecolor='none')
     ax1.plot_surface(X, T_mesh, S, cmap='turbo', edgecolor='none')
     ax1.set_title('Susceptible Individuals (S)'); ax1.set_xlabel('Location (x)'); ax1.set_ylabel('Time (t)')
     ax1.view_init(elev=elev_angle, azim=azim_angle)
+    fig.colorbar(surf1, ax=ax1, shrink=0.5, aspect=10, pad=0.1)
 
     ax2 = fig.add_subplot(2, 2, 2, projection='3d')
     ax2.plot_surface(X, T_mesh, I, cmap='turbo', edgecolor='none')
@@ -220,7 +226,8 @@ if __name__ == "__main__":
     
     S, I, R, B, t_array = FiniteDiffSolver(L, T, nx)
     
-    #graphResults(L, nx, S, I, R, B, t_array)
+    graphResults(L, nx, S, I, R, B, t_array)
 
-    spatial_accuracy_check(L, T, nx)
+    #spatial_accuracy_check(L, T, nx)
+
 

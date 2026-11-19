@@ -102,7 +102,7 @@ Populations are initialized with spatial clustering to simulate distinct outbrea
 | File | Description |
 |---|---|
 | `epi_rd_solver.py` | Main modular solver — includes parameters, vectorized FTCS scheme, 3D plotting, and accuracy checks. |
-| `environment.yml` | Conda environment for reproducibility |
+| `rds1.yml` | Conda environment for reproducibility |
 
 ---
 
@@ -111,7 +111,7 @@ Populations are initialized with spatial clustering to simulate distinct outbrea
 Recreate the environment with:
 
 ```bash
-conda env create -f environment.yml
+conda env create -f rds1.yml
 conda activate rds1
 ```
 

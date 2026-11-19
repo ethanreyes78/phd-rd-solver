@@ -1,30 +1,26 @@
 \documentclass[12pt]{article}
 \usepackage[T1]{fontenc} % Added to support Bold Small Caps font shapes
 
-% \usepackage{authblk}
-\usepackage{color}
-% \usepackage[all]{xy}
+% ── Core Math & Layout Packages ──
+\usepackage[margin=1.0in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
 \usepackage{subcaption}
-\usepackage{amsmath,epsfig}
-\usepackage{amssymb,amsthm}
 \usepackage{setspace}
 \usepackage{float}
-%\usepackage{cite}
-
-% Changed linkcolor=black to remove blue text/outlines in TOC, while keeping citations blue
-\usepackage[colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue, breaklinks=true]{hyperref}
-
-% ── TOC Formatting Package ──
-% Moved ABOVE parskip to prevent the "\@starttoc has already been redefined" warning
-\usepackage{tocloft} 
-
-% ── Packages added for GitHub reference sheet ──
-\usepackage{listings}
 \usepackage{xcolor}
 \usepackage{enumitem}
+\usepackage{tocloft}
 \usepackage{parskip}
 \usepackage{courier}
 \usepackage{titlesec}
+
+% ── TOC Formatting Package ──
+% Loaded AFTER parskip/titlesec cleanly
+
+
+% ── Packages added for GitHub reference sheet ──
+\usepackage{listings}
 
 % ── Code block styling (used in gitHub.tex) ──
 \lstset{
@@ -40,51 +36,22 @@
     belowskip=6pt
 }
 
-% ── Section styling ──
-%\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
-%\titleformat{\subsection}{\normalsize\bfseries}{}{0em}{}
-
+% ── Custom Math Macros ──
 \newcommand{\R}{\mathcal{R}}
 
 % =====================================================================
-% CITATION SETUP: Custom BibLaTeX (Mimics Springer Math Bio Style)
+% CITATION SETUP: Fast BibTeX + Natbib (Springer Math Bio Style)
 % =====================================================================
-\usepackage[
-    backend=biber, 
-    style=authoryear, 
-    maxcitenames=2, 
-    maxbibnames=99, 
-    giveninits=true, 
-    terseinits=true, 
-    uniquename=init, % Added to fix the biblatex conflicting options warning
-    dashed=false, 
-    url=false, 
-    doi=true
-]{biblatex}
+%\usepackage[authoryear,round]{natbib}
+%\bibliographystyle{plainnat}
 
-% Remove quotation marks from article titles
-\DeclareFieldFormat[article,inbook,incollection,inproceedings,patent,thesis,unpublished]{title}{#1}
+\usepackage[numbers]{natbib}
+\bibliographystyle{amsplain}
 
-% Remove the word "In:" before journal names
-\renewbibmacro{in:}{%
-  \ifentrytype{article}{}{\printtext{\bibstring{in}\intitlepunct}}}
-
-% Remove "pp." from page numbers in articles
-\DeclareFieldFormat[article]{pages}{#1}
-
-% Format Volume and Number as Volume:Number
-\renewbibmacro*{volume+number+eid}{%
-  \printfield{volume}%
-  \setunit*{\addcolon}%
-  \printfield{number}%
-  \setunit{\addcomma\space}%
-  \printfield{eid}}
-
-\addbibresource{References.bib}
+% Compatibility aliases in case your chapters use biblatex commands
+\let\parencite\citep
+\let\textcite\citet
 % =====================================================================
-
-\usepackage[margin=1.0in]{geometry}
-\usepackage{graphicx}
 
 % =====================================================================
 % TABLE OF CONTENTS SETUP
@@ -99,6 +66,9 @@
 % 3. Make Section titles and Section page numbers bold
 \renewcommand{\cftsecfont}{\bfseries}
 \renewcommand{\cftsecpagefont}{\bfseries}
+
+% ── Load hyperref LAST to avoid package conflicts and extra rerun passes ──
+\usepackage[colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue, breaklinks=true]{hyperref}
 
 \begin{document}
 
@@ -161,6 +131,6 @@
 
 \newpage %------------------------------------------------------------
 
-\printbibliography
+\bibliography{References}
 
 \end{document}

@@ -6,32 +6,20 @@ In this section we define and explain the different biological parameters used i
 \begin{table}[H]
 \centering
 \caption{Biological interpretations and values for model parameters}
-%Parameter values were adapted from the framework used in \cite{wang_reaction-advection-diffusion_2022} and were slightly adjusted or modified to suit the purposes of this paper. Values marked with an asterisk ($^*$) are estimated for these specific simulations.
-\label{tab:parameters}
-\renewcommand{\arraystretch}{1.3} 
-\begin{tabular}{llc}
+\vspace{0.2cm}
+\begin{tabular}{llcll}
 \hline
-\textbf{Parameter} & \textbf{Description} & \textbf{Value} \\ \hline
-$\Lambda$ & Influx rate of susceptible humans & $19.0$ \\
-$\alpha$ & Base indirect contact rate (environment-to-human) & $0.00033$ \\
-$\beta$ & Base direct contact rate (human-to-human) & $0.00047$ \\
-$\mu$ & Natural death rate of human hosts & $0.0019$ \\
-$\omega$ & Disease-induced death rate & varied \\
-$\gamma$ & Recovery rate of infectious hosts & $6.0$ \\
-$\delta$ & Natural death rate of Cholera in water & $1.0$ \\
-$\xi$ & Base shedding rate of Cholera by infectious humans & $300$ \\
-$g_0$ & Baseline intrinsic growth rate of Cholera & $0.5$ \\
-$g_1$ & Seasonal fluctuation amplitude of Cholera growth & $0.5$ \\
-$K$ & Maximal capacity of free-living Cholera in water & 200,000 \\
-$c_1$ & Diffusion coefficient of susceptible humans & $1.0$ \\
-$c_2$ & Diffusion coefficient of infectious humans & $0.5$ \\
-$c_3$ & Diffusion coefficient of recovered humans & $0.8$ \\
-$d$ & Diffusion coefficient of Cholera in the water & $0.1$ \\
-$v$ & Advection coefficient of Cholera (river flow) & varied \\ \hline
-%$c$ & Relative rate of bacterial loss at downstream & $2.0$ \\ \hline
+\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} & \textbf{Source} \\ \hline
+$\Lambda$ & Influx rate of susceptible humans & 19.0 & people month$^{-1}$ & Wang 2022 \\
+$\alpha$ & Base indirect contact rate & 0.000033 & month$^{-1}$ & Wang 2022 \\
+$\beta$ & Base direct contact rate & 0.00047 & month$^{-1}$ & Wang 2022 \\
+$\mu$ & Natural death rate of human hosts & 0.0019 & month$^{-1}$ & Wu 2024 \\
+$\omega$ & Disease-induced death rate & varied & month$^{-1}$ & Assumed \\
+$\gamma$ & Recovery rate of infectious hosts & 6.0 & month$^{-1}$ & Wu 2024 \\
+$K$ & Maximal capacity of free-living Cholera & 200,000 & cells mL$^{-1}$ & Wang 2022 \\
+$v$ & Advection coefficient of Cholera & varied & km month$^{-1}$ & Wang 2022 \\ \hline
 \end{tabular}
 \end{table}
-The 
 The parameters chosen for our simulation were inspired by the framework and criteria used in papers by \cite{wang_reaction-advection-diffusion_2022} and \cite{wu_threshold_2024}. The parameters $\omega$ and $v$ were tested at different values during the experiment. In particular we let $\omega = 0$ or $\omega  = .001$ for our experiments. With an estimated $21,000$ to $143,000$ deaths out of the 1.3 to 4.0 million cases \cite{who_cholera_2025}, it is reasonable to test these particular values. Furthermore, for advection coefficient of Cholera (river flow) we tested the following values: 
 $v \in \{ 0, \, 0.1, \, 0.7, \, 1.2\}$. Each of the tested values was chosen to represent stagnant water, slow, moderate, and fast flow respectively. 
 %\newpage %-=
