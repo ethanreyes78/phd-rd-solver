@@ -1,50 +1,69 @@
 % !TEX root = main.tex
-\section{Numerical Simulations}
-\subsection{Biological Parameters \& Initialization}
+\section{Methodology}
+\subsection{Model Formulation}
 
-In this section we define and explain the different biological parameters used in the simulation. To start, the simulated length of the river is assumed to have length $3\pi$ expressed as $0 \leq x \leq 3 \pi$. Since the temporal domain is chose to be from $t = 0$ to $t = 12$ each variable must be adjusted to be monthly rates. For example, the average human lifespan of a human in the simulation is assumed to be 43.5 years (\cite{wu_threshold_2024}), which expressed as months would be $\mu = \frac{1}{43.5*12} = 0.0019$. Similar conversions follow for the other parameters used and displayed in the table below. 
-\begin{table}[H]
-\centering
-\caption{Biological interpretations and values for model parameters}
-\vspace{0.2cm}
-\begin{tabular}{llcll}
-\hline
-\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} & \textbf{Source} \\ \hline
-$\Lambda$ & Influx rate of susceptible humans & 19.0 & people month$^{-1}$ & Wang 2022 \\
-$\alpha$ & Base indirect contact rate & 0.000033 & month$^{-1}$ & Wang 2022 \\
-$\beta$ & Base direct contact rate & 0.00047 & month$^{-1}$ & Wang 2022 \\
-$\mu$ & Natural death rate of human hosts & 0.0019 & month$^{-1}$ & Wu 2024 \\
-$\omega$ & Disease-induced death rate & varied & month$^{-1}$ & Assumed \\
-$\gamma$ & Recovery rate of infectious hosts & 6.0 & month$^{-1}$ & Wu 2024 \\
-$K$ & Maximal capacity of free-living Cholera & 200,000 & cells mL$^{-1}$ & Wang 2022 \\
-$v$ & Advection coefficient of Cholera & varied & km month$^{-1}$ & Wang 2022 \\ \hline
-\end{tabular}
-\end{table}
-The parameters chosen for our simulation were inspired by the framework and criteria used in papers by \cite{wang_reaction-advection-diffusion_2022} and \cite{wu_threshold_2024}. The parameters $\omega$ and $v$ were tested at different values during the experiment. In particular we let $\omega = 0$ or $\omega  = .001$ for our experiments. With an estimated $21,000$ to $143,000$ deaths out of the 1.3 to 4.0 million cases \cite{who_cholera_2025}, it is reasonable to test these particular values. Furthermore, for advection coefficient of Cholera (river flow) we tested the following values: 
-$v \in \{ 0, \, 0.1, \, 0.7, \, 1.2\}$. Each of the tested values was chosen to represent stagnant water, slow, moderate, and fast flow respectively. 
-%\newpage %-=
+\noindent
+{\large A reaction-diffusion model for waterborne infection}
+
+\vskip0.2in
+We consider a waterborne disease, such as cholera, that can be transmitted 
+from both the environment-to-human and human-to-human pathways.
+As a starting point, we consider a one-dimensional (1D) spatial domain
+$ 0 \leq x \leq a$ for some positive constant $a$
+which may represent a river containing the pathogen.
+
+Let the population densities of the susceptible, infected, and recovered individuals be
+$S(x, t)$, $I(x, t)$, and $R(x,t)$ respectively, at location $x$ and time $t$.
+Let also the pathogen concentration in the river be $B(x,t)$. 
+We have the following reaction-diffusion equations to describe 
+the disease transmission:
+\begin{equation}
+\begin{aligned}
+ & \frac{\partial S}{\partial t} - c_1 \frac{\partial^2 S}{\partial x^2} 
+   = \Lambda - \alpha SB - \beta SI - \mu S, \\
+ & \frac{\partial I}{\partial t} - c_2 \frac{\partial^2 I}{\partial x^2} 
+   =  \alpha SB + \beta SI - (\mu + \omega + \gamma) I, \\
+ & \frac{\partial R}{\partial t} - c_3 \frac{\partial^2 R}{\partial x^2}   
+   =  \gamma I-\mu R , \\
+ &  \frac{\partial B}{\partial t} + v \frac{\partial B}{\partial x} 
+   - d \frac{\partial^2 B}{\partial x^2} = g B \big(1 - \frac{B}{K} \big) +\xi I - \delta B,   
+\end{aligned} 
+ \label{eqn-recdiff}
+\end{equation}
+for $ 0 < x < L$ and $ t > 0$.
+The parameters $c_1$, $c_2$ and $c_3$ are the diffusion rates of the susceptible,
+infected, and recovered individuals,
+respectively;
+$\Lambda$ is the population influx rate, $\alpha$ is the environment-to-human 
+transmission rate,
+$\beta$ is the human-to-human transmission rate,
+$\mu$ is the natural death rate, $\omega$ is the disease-induced death rate, and
+$\gamma$ is the disease recovery rate.
+In addition, $g$ is the intrinsic growth rate of the waterborne pathogen,
+$K$ is its carrying capacity, $\xi$ is the shedding rate of infected hosts,
+$\delta$ is the removal rate of the pathogen from the aquatic environment, 
+$d$ is the pathogen diffusion rate, 
+and $v$ is the pathogen advection rate that represents the speed of the river flow.
 
 
-Since the temporal domain of the simulation is a full year, $0 \leq t \leq 12$, we introduce a seasonality function to realistically model the seasonal osculations due to climate events. Furthermore, we apply the rates of $\alpha, \beta, \xi, $ and $g$ to function function used to properly simulate seasonality and spatial heterogeneity.  
+We may use no-flux boundary conditions for system \eqref{eqn-recdiff}:
+\begin{equation}
+\begin{aligned}
+&  \frac{\partial Y}{\partial x}(0, t) = 0, \quad 
+  \frac{\partial Y}{\partial x}(L, t) = 0, \quad {\rm where} \;\; Y = S, I, R; \\
+& v B(0, t) - d \frac{\partial B}{\partial x}(0, t) = 0 , \quad
+ v B(L, t) - d \frac{\partial B}{\partial x}(L, t) = 0, 
+\end{aligned}
+ \label{bc-noflux}
+\end{equation}
+for $ t >0$.
+Meanwhile, we need to provide appropriate initial conditions:
+\begin{equation}
+  Y(x,0) = Y_0(x) \geq 0, \quad {\rm where} \;\; Y = S, I, R, B, 
+ \label{ic-host}
+\end{equation}
+for $0 \leq x \leq L$.
 
-\begin{align*}
-    \alpha_{t_n} &= \alpha  \, \cdot \, H(x)T(t_n) \\
-    \beta_{t_n} &= \beta  \, \cdot \, H(x)T(t_n) \\ 
-    \xi_{t_n} &= \xi  \, \cdot \, H(x)T(t_n) \\
-\end{align*}
-Where the spatial heterogeneity is represented by $H(x) = \frac{1}{2} - \frac{1}{4} \cos(2x)$ and our seasonality function is defined as $T(t_n) =\frac{1}{2} - \frac{1}{4} \sin\big(\frac{2 \pi t_n}{12}\big) $. The spatial heterogeneity function forces the model to simulate different clusters of humans along the river where these clustered would equivalent to villages in the real world. These functions created the spatial heterogeneity needed but are not as robust as other functions used to for an adaptive human behavior approach found as found in other research papers such as \cite{wang2015influence}. Next we present the effective growth rate of Cholera:
-\begin{equation*}
-    g_{t_n} = g_0 + g_1 \sin\big(\frac{\pi \cdot t_n}{6}\big)
-\end{equation*}
-In our model, $g$ represents the intrinsic growth rate of the waterborne pathogen. However, since the growth rate of Cholera varies in different temperatures (\cite{constantin_de_magny_cholera_2009}) we use a periodic function. Since our temporal domain is $0 \leq t \leq 12$, we let our periodic function be $\sin\big(\frac{\pi \cdot t_n}{6}\big)$ so that it completes one full cycle exactly at the end of our domain. 
-Finally we present the initial conditions used in our simulation: 
-\begin{align}
-    S^0_{i} &=  \frac{\Lambda}{\mu} - 500 \cos(2x)\\
-    I^0_{i} &=  1 - \cos(2x)\\
-    R^0_{i} &=  0\\
-    B^0_{i} &=  .5 - .3 \cos(2x)\\
-\end{align}
-To start, the susceptible initial condition used was chosen to again account for spatial heterogeneity throughout the simulated length of the river. In other words, this simulates different pockets or clusters of susceptible individuals along the river. We translate the three full cycles of $\cos(2x)$ on its domain $0 \leq x \leq 3\pi$ to simulate three distinct locations of infection at $t = 0$ which will then be moved downward with advection. Since, we are $t=0$ we naturally assume there to be 0 recovered individuals to start. Next, we use the same $\cos(2x)$ to simulated slightly more concentration of the pathogen in the water where infected individuals are located. 
 \subsection{Numerical Scheme}
 We discretize the spatial domain $[0, L]$ into $N_x$ uniformly spaced nodes, where each node is defined by $x_i = i \Delta x$ for $i = 0, 1, \dots, N_x-1$. Similarly, the temporal domain $[0, T]$ is discretized into $N_t$ time steps defined by $t_n = n \Delta t$ for $n = 0, 1, \dots, N_t-1$. Let $U_i^n$ denote the numerical approximation of a state variable at location $x_i$ and time $t_n$. Now that the spatial and temporal domains are discretized we introduce the general form of a forward time and central space finite difference method. 
 \begin{equation*}
@@ -209,5 +228,3 @@ By plotting the spatial step size against the $L_2$ norm of the error, we can vi
 \quad Figure \ref{fig:loglogplot} displays the log-log plot of the spatial step size versus the numerical error. The calculated error strictly follows the reference line of slope 2, yielding a computed order of accuracy of $k = 1.9119$. To achieve the exact halving of the spatial step size ($h$, $h/2$, $h/4$) required for this extrapolation, we follow a basic formula to calculate the required number of nodes. For a grid with $N_x$ nodes, there are $N_x - 1$ spatial intervals. To halve the step size, we must double the number of intervals, resulting in a new grid size of $2(N_x - 1) + 1 = 2N_x - 1$. For our spatial analysis, we initialize the base grid with $N_{x,1} = 200$ nodes. Subsequently, we calculate the refined grids as $N_{x,2} = 2(200) - 1 = 399$ nodes, and $N_{x,3} = 2(399) - 1 = 797$ nodes. 
 
 \quad Our numerical result for the spatial accuracy analysis is as expected. Our usage of second order forward/backward difference approximation for the boundary conditions as well as the usage of second order central difference for first and second derivative for the interior nodes are the theoretical backbone for our numerical result. As established in our stability analysis, the temporal step size is strictly bounded by the spatial step size via the CFL condition ($\frac{\Delta t }{ \Delta x^2}$). Consequently, halving the spatial step size requires quartering the temporal step size to maintain stability, resulting in an eight-fold increase in total computational cost for each level of refinement.
-
-
