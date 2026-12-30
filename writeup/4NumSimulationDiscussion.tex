@@ -4,26 +4,54 @@
 
 In this section we define and explain the different biological parameters used in the simulation. To start, the simulated length of the river is assumed to have length $3\pi$ expressed as $0 \leq x \leq 3 \pi$. Since the temporal domain is chose to be from $t = 0$ to $t = 12$ each variable must be adjusted to be monthly rates. For example, the average human lifespan of a human in the simulation is assumed to be 43.5 years (\cite{wu_threshold_2024}), which expressed as months would be $\mu = \frac{1}{43.5*12} = 0.0019$. Similar conversions follow for the other parameters used and displayed in the table below. 
 \begin{table}[H]
-\centering
-\caption{Biological interpretations and values for model parameters}
-\vspace{0.2cm}
-\begin{tabular}{llcll}
-\hline
-\textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} & \textbf{Source} \\ \hline
-$\Lambda$ & Influx rate of susceptible humans & 19.0 & people month$^{-1}$ & Wang 2022 \\
-$\alpha$ & Base indirect contact rate & 0.000033 & month$^{-1}$ & Wang 2022 \\
-$\beta$ & Base direct contact rate & 0.00047 & month$^{-1}$ & Wang 2022 \\
-$\mu$ & Natural death rate of human hosts & 0.0019 & month$^{-1}$ & Wu 2024 \\
-$\omega$ & Disease-induced death rate & varied & month$^{-1}$ & Assumed \\
-$\gamma$ & Recovery rate of infectious hosts & 6.0 & month$^{-1}$ & Wu 2024 \\
-$K$ & Maximal capacity of free-living Cholera & 200,000 & cells mL$^{-1}$ & Wang 2022 \\
-$v$ & Advection coefficient of Cholera & varied & km month$^{-1}$ & Wang 2022 \\ \hline
-\end{tabular}
+  \centering
+  \caption{Biological interpretations and values for model parameters}
+  \label{tab:parameters}
+  \vspace{0.2cm}
+  \begin{tabularx}{\textwidth}{@{} l X c l l @{}}
+    \toprule
+    \textbf{Parameter} & \textbf{Description} & \textbf{Value} & \textbf{Unit} & \textbf{Source} \\
+    \midrule
+    $\Lambda$ & Influx rate of susceptible humans & 19.0 & people month$^{-1}$ & \cite{wang_reaction-advection-diffusion_2022} \\
+    $\alpha$ & Base indirect contact rate & 0.000033 & month$^{-1}$ & \cite{wang_reaction-advection-diffusion_2022} \\
+    $\beta$ & Base direct contact rate & 0.00047 & month$^{-1}$ & \cite{wang_reaction-advection-diffusion_2022} \\
+    $\mu$ & Natural death rate of human hosts & 0.0019 & month$^{-1}$ & \cite{wu_threshold_2024} \\
+    $\omega$ & Disease-induced death rate & varied & month$^{-1}$ & Assumed \\
+    $\gamma$ & Recovery rate of infectious hosts & 6.0 & month$^{-1}$ & \cite{wu_threshold_2024} \\
+    $K$ & Maximal capacity of free-living Cholera & 200,000 & cells mL$^{-1}$ & \cite{wang_reaction-advection-diffusion_2022} \\
+    $v$ & Advection coefficient of Cholera & varied & km month$^{-1}$ & \cite{wang_reaction-advection-diffusion_2022} \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
-The parameters chosen for our simulation were inspired by the framework and criteria used in papers by \cite{wang_reaction-advection-diffusion_2022} and \cite{wu_threshold_2024}. The parameters $\omega$ and $v$ were tested at different values during the experiment. In particular we let $\omega = 0$ or $\omega  = .001$ for our experiments. With an estimated $21,000$ to $143,000$ deaths out of the 1.3 to 4.0 million cases \cite{who_cholera_2025}, it is reasonable to test these particular values. Furthermore, for advection coefficient of Cholera (river flow) we tested the following values: 
-$v \in \{ 0, \, 0.1, \, 0.7, \, 1.2\}$. Each of the tested values was chosen to represent stagnant water, slow, moderate, and fast flow respectively. 
-%\newpage %-=
 
+The parameters chosen for our simulation were inspired by the framework and criteria used in papers by \cite{wang_reaction-advection-diffusion_2022} and \cite{wu_threshold_2024}. The parameters $\omega$ and $v$ were tested at different values during the experiment. In particular, we let $\omega = 0$ or $\omega = 0.001$ for our experiments. With an estimated $21,000$ to $143,000$ deaths out of the $1.3$ to $4.0$ million cases \cite{who_cholera_2025}, it is reasonable to test these particular values. Furthermore, for the advection coefficient of Cholera (river flow), we tested the following values: $v \in \{ 0, \, 0.1, \, 0.7, \, 1.2\}$. Each of the tested values was chosen to represent stagnant water, slow, moderate, and fast flow, respectively.
+
+For our baseline experiments in Sections 4.2 through 4.4, all model parameters are held constant in both space and time. In Section 4.5, we extend the model to incorporate spatial heterogeneity and seasonal fluctuations.
+
+Finally we present the initial conditions used in our simulation: 
+\begin{align}
+    S^0_{i} &=  \frac{\Lambda}{\mu} - 500 \cos(2x)\\
+    I^0_{i} &=  1 - \cos(2x)\\
+    R^0_{i} &=  0\\
+    B^0_{i} &=  .5 - .3 \cos(2x)\\
+\end{align}
+To start, the susceptible initial condition used was chosen to again account for spatial heterogeneity throughout the simulated length of the river. In other words, this simulates different pockets or clusters of susceptible individuals along the river. We translate the three full cycles of $\cos(2x)$ on its domain $0 \leq x \leq 3\pi$ to simulate three distinct locations of infection at $t = 0$ which will then be moved downward with advection. Since, we are $t=0$ we naturally assume there to be 0 recovered individuals to start. Next, we use the same $\cos(2x)$ to simulated slightly more concentration of the pathogen in the water where infected individuals are located. 
+
+
+\subsection{Impact of Advection on Spatial-Temporal Dynamics}
+% SUGGESTED TOPIC: Constant-parameter simulations varying river flow v in {0, 0.1, 0.7, 1.2} (with c1=1.0, c2=0.5, c3=0.8, d=0.1). Explain the colorbars (population/concentration magnitude) and show how advection shifts the pathogen and infection downstream toward x = 3\pi without seasonal waves.
+
+
+\subsection{Impact of Human Diffusion Rates}
+% SUGGESTED TOPIC: Constant-parameter simulations varying human mobility (c1, c2, c3) simultaneously at 50%, 100%, and 200% (with v=0, d=0.1). Discuss how faster human movement smooths out the initial spatial pockets of S, I, and R over time.
+
+
+\subsection{Impact of Pathogen Diffusion Rate}
+% SUGGESTED TOPIC: Constant-parameter simulations varying waterborne pathogen diffusion d (e.g., d = 0.05, 0.1, 0.5) with v=0 and baseline human diffusion. Discuss how higher bacterial diffusion spreads B outward from initial hotspots and affects downstream/neighboring infection levels.
+
+
+\subsection{Impact of Spatiotemporal Heterogeneity and Seasonality}
+% SUGGESTED TOPIC: Re-introducing space-dependent clustering H(x) and seasonal climate oscillations T(t_n), g(t_n) across varying advection rates v.
 
 Since the temporal domain of the simulation is a full year, $0 \leq t \leq 12$, we introduce a seasonality function to realistically model the seasonal osculations due to climate events. Furthermore, we apply the rates of $\alpha, \beta, \xi, $ and $g$ to function function used to properly simulate seasonality and spatial heterogeneity.  
 
@@ -37,40 +65,27 @@ Where the spatial heterogeneity is represented by $H(x) = \frac{1}{2} - \frac{1}
     g_{t_n} = g_0 + g_1 \sin\big(\frac{\pi \cdot t_n}{6}\big)
 \end{equation*}
 In our model, $g$ represents the intrinsic growth rate of the waterborne pathogen. However, since the growth rate of Cholera varies in different temperatures (\cite{constantin_de_magny_cholera_2009}) we use a periodic function. Since our temporal domain is $0 \leq t \leq 12$, we let our periodic function be $\sin\big(\frac{\pi \cdot t_n}{6}\big)$ so that it completes one full cycle exactly at the end of our domain. 
-Finally we present the initial conditions used in our simulation: 
-\begin{align}
-    S^0_{i} &=  \frac{\Lambda}{\mu} - 500 \cos(2x)\\
-    I^0_{i} &=  1 - \cos(2x)\\
-    R^0_{i} &=  0\\
-    B^0_{i} &=  .5 - .3 \cos(2x)\\
-\end{align}
-To start, the susceptible initial condition used was chosen to again account for spatial heterogeneity throughout the simulated length of the river. In other words, this simulates different pockets or clusters of susceptible individuals along the river. We translate the three full cycles of $\cos(2x)$ on its domain $0 \leq x \leq 3\pi$ to simulate three distinct locations of infection at $t = 0$ which will then be moved downward with advection. Since, we are $t=0$ we naturally assume there to be 0 recovered individuals to start. Next, we use the same $\cos(2x)$ to simulated slightly more concentration of the pathogen in the water where infected individuals are located. 
 
-\subsection{Impact of Advection on Spatial-Temporal Dynamics}
 \begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Images/v0.png}
         \caption{$v = 0.0$}
-        \label{fig:v0}
+        \label{fig:v0_seasonal}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Images/v0.1.png}
         \caption{$v = 0.1$}
-        \label{fig:v0.1}
+        \label{fig:v0.1_seasonal}
     \end{subfigure}
     \caption{}
-    \label{fig:advection_slow}
+    \label{fig:advection_slow_seasonal}
     %\caption{Spatiotemporal evolution of the cholera model under stagnant ($v=0.0$) and slow-flowing ($v=0.1$) conditions.}
-    
 \end{figure}
-For Figure \ref{fig:advection_slow} we see the result off two values of $v= 0, \, 0.1$ tested in our simulation. These values were chosen to simulate stagnant water flow and slow-flowing water in the river respectively. As we can see from the 3-D graphs, they both share similar traits. For example, the spatial grid sees vary little variation as $x$ moves from $0$ to $3\pi$ towards the beginning and the end of the temporal domain. We can also see waves in the susceptible graphs as well as obvious peaks and valleys in the graphs midway through the simulated year, $t = 6$. Spatially, these occur along 4 different locations along the river. The most notable difference is in the graphs between both graphs of the pathogen at $v=0$ and $v=0.1$. The susceptible graph and infected graphs are inversely related. The graph of susceptible individuals drops significantly as time progresses while recovered individuals increases significantly as time increases. We expect these basic results as they serve as a control for the simulation. 
-
-
-
+For Figure \ref{fig:advection_slow_seasonal} we see the result off two values of $v= 0, \, 0.1$ tested in our simulation. These values were chosen to simulate stagnant water flow and slow-flowing water in the river respectively. As we can see from the 3-D graphs, they both share similar traits. For example, the spatial grid sees vary little variation as $x$ moves from $0$ to $3\pi$ towards the beginning and the end of the temporal domain. We can also see waves in the susceptible graphs as well as obvious peaks and valleys in the graphs midway through the simulated year, $t = 6$. Spatially, these occur along 4 different locations along the river. The most notable difference is in the graphs between both graphs of the pathogen at $v=0$ and $v=0.1$. The susceptible graph and infected graphs are inversely related. The graph of susceptible individuals drops significantly as time progresses while recovered individuals increases significantly as time increases. We expect these basic results as they serve as a control for the simulation. 
 
 \begin{figure}[H]
     \centering
@@ -78,25 +93,18 @@ For Figure \ref{fig:advection_slow} we see the result off two values of $v= 0, \
         \centering
         \includegraphics[width=\textwidth]{Images/v.7.png}
         \caption{$v = 0.7$}
-        \label{fig:v.7}
+        \label{fig:v.7_seasonal}
     \end{subfigure}
     \hfill
     \begin{subfigure}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{Images/v1.2.png}
         \caption{$v = 1.2$}
-        \label{fig:v1.2}
+        \label{fig:v1.2_seasonal}
     \end{subfigure}
     \caption{}
     %\caption{Spatiotemporal evolution under moderate ($v=0.7$) and fast-flowing ($v=1.2$) conditions. The advection dominates the diffusion, sweeping the pathogen downstream and causing it to accumulate against the zero-flux boundary at $x = 3\pi$.}
-    \label{fig:advection_fast}
+    \label{fig:advection_fast_seasonal}
 \end{figure}
-\quad For Figure~\ref{fig:advection_fast}, we see the results of two higher advection values, $v = 0.7$ and $v = 1.2$, which were chosen to simulate moderate and fast-flowing river conditions, respectively. In these scenarios, advection heavily dominates diffusion. The river's current sweeps the pathogen downstream, causing a severe accumulation against the zero-flux boundary at $x = 3\pi$. Naturally as we see the concentration of the pathogen move downstream as time increases it follows that our other components follow suit. Across all subplots in Figure~\ref{fig:v.7} and Figure~\ref{fig:v1.2}, this downstream shift becomes highly pronounced. These graphical results help emphasize the importance of including the aquatic reservoir in the model (\cite{codeco2001endemic}).
-
+\quad For Figure~\ref{fig:advection_fast_seasonal}, we see the results of two higher advection values, $v = 0.7$ and $v = 1.2$, which were chosen to simulate moderate and fast-flowing river conditions, respectively. In these scenarios, advection heavily dominates diffusion. The river's current sweeps the pathogen downstream, causing a severe accumulation against the zero-flux boundary at $x = 3\pi$. Naturally as we see the concentration of the pathogen move downstream as time increases it follows that our other components follow suit. Across all subplots in Figure~\ref{fig:v.7_seasonal} and Figure~\ref{fig:v1.2_seasonal}, this downstream shift becomes highly pronounced. These graphical results help emphasize the importance of including the aquatic reservoir in the model (\cite{codeco2001endemic}).
 \quad Comparing these faster advection rates to the slower speeds, the macroscopic effects of downstream transport become clear. As $v$ increases from $0$ to $1.2$, the rapid river flow, combined with spatial heterogeneity, creates a visible flattening effect on the upstream pathogen peaks. Biologically, the bacteria are washed away from their initial hotspots faster than they can locally reproduce. Consequently, the overall disease burden shifts toward the end of the river. This dynamic explains the spatial distribution of the human populations as time progresses. Therefore susceptible individuals are depleted much more rapidly at the downstream boundary, which in turn creates a highly concentrated, localized spike of recovered individuals in that same area.
-
-%As we can see from the 3-D graphs, they both share similar traits. For example, the spatial grid sees vary little variation as $x$ moves from $0$ to $3\pi$ towards the beginning and the end of the temporal domain. We can also see waves in the susceptible graphs as well as obvious peaks and valleys in the graphs midway through the simulated year, $t = 6$. Spatially, these occur along 4 different locations along the river. The most notable difference is in the graphs between both graphs of the pathogen at $v=0$ and $v=0.1$. The susceptible graph and infected graphs are inversely related. The graph of susceptible individuals drops significantly as time progresses while recovered individuals increases significantly as time increases. We expect these basic results as they serve as a control for the simulation.
-
-% Placeholders for upcoming constant-parameter experiments:
-\subsection{Impact of Human Diffusion Rates ($c_1, c_2, c_3$)}
-\subsection{Impact of Pathogen Diffusion Rate ($d$)}

@@ -4,7 +4,7 @@ import matplotlib.pyplot as plt
 #Parameter Initialization
 Lambda = 19.0       #population influx rate Lambda = mu * n  (Wang 2022)
                         #Lambda = .0019 * 10,000 = 19 per month
-alpha = 0.000033     #base environment-to-human transmission rate (Wang 22)
+alpha = 0.000033    #base environment-to-human transmission rate (Wang 22)
 beta = 0.00047      #base human to human transmission (Wang 2022)
 mu = 0.0019         #natural death rate 43.5y - Wu 2024
                         #1 / (43.5 * 12) = 0.0019 per month
@@ -15,10 +15,10 @@ delta = 1.0         #removal rate of pathogen (Range 3 to 41 - Wu 2024)
                         #30 days ---> 1 / 1.0 = 1 per month
 zi = 300            #base shedding rate of infected hosts (10 per day = 300 - Wang 2022)
 g1 = .05            #Seasonal fluctuation amplitude of bacteria growth (Wu 2024)
-g0 = 0.5           #intrinsic growth rate of the waterborne pathogen (Wu 2024)
-K = 2000000.0        #carrying capacity (Wang 2022)
+g0 = 0.5            #intrinsic growth rate of the waterborne pathogen (Wu 2024)
+K = 2000000.0       #carrying capacity (Wang 2022)
 d = 0.1             #pathogen diffusion rate (Wang 2022)
-v = 0             #pathogen advection rate 
+v = 0               #pathogen advection rate 
                         #tested at v = 0, .1 , 1.2 (Wang 2022)                   
 
 
@@ -119,8 +119,7 @@ def FiniteDiffSolver(L, T, nx):
         
         #Apply Pathogen Boundary Conditions
         B[n+1, 0] = (4*d*B[n+1, 1] - d*B[n+1, 2]) / (3*d + 2*dx*v)
-        B[n+1, -1] = (4*d*B[n+1, -2] - d*B[n+1, -3]) / (3*d + 2*dx*v)
-        
+        B[n+1, -1] = (4*d*B[n+1, -2] - d*B[n+1, -3]) / (3*d - 2*dx*v)
     
     return S, I, R, B, t_array
 
@@ -128,39 +127,42 @@ def FiniteDiffSolver(L, T, nx):
 
 def graphResults(L, nx, S, I, R, B, t_array):
     """
-    Plots the 2D arrays from the numerical method as 3D graphs
+    Plots the 2D arrays from the numerical method as 3D graphs with colorbars
     """
     x = np.linspace(0, L, nx)
     X, T_mesh = np.meshgrid(x, t_array)
 
-    fig = plt.figure(figsize=(10, 8))
+    fig = plt.figure(figsize=(11, 8))
     elev_angle, azim_angle = 30, -135
 
     ax1 = fig.add_subplot(2, 2, 1, projection='3d')
     surf1 = ax1.plot_surface(X, T_mesh, S, cmap='turbo', edgecolor='none')
-    ax1.plot_surface(X, T_mesh, S, cmap='turbo', edgecolor='none')
     ax1.set_title('Susceptible Individuals (S)'); ax1.set_xlabel('Location (x)'); ax1.set_ylabel('Time (t)')
     ax1.view_init(elev=elev_angle, azim=azim_angle)
-    fig.colorbar(surf1, ax=ax1, shrink=0.5, aspect=10, pad=0.1)
+    fig.colorbar(surf1, ax=ax1, shrink=0.5, aspect=10, pad=0.1, label='People')
 
     ax2 = fig.add_subplot(2, 2, 2, projection='3d')
-    ax2.plot_surface(X, T_mesh, I, cmap='turbo', edgecolor='none')
+    surf2 = ax2.plot_surface(X, T_mesh, I, cmap='turbo', edgecolor='none')
     ax2.set_title('Infected Individuals (I)'); ax2.set_xlabel('Location (x)'); ax2.set_ylabel('Time (t)')
     ax2.view_init(elev=elev_angle, azim=azim_angle)
+    fig.colorbar(surf2, ax=ax2, shrink=0.5, aspect=10, pad=0.1, label='People')
 
     ax3 = fig.add_subplot(2, 2, 3, projection='3d')
-    ax3.plot_surface(X, T_mesh, R, cmap='turbo', edgecolor='none')
+    surf3 = ax3.plot_surface(X, T_mesh, R, cmap='turbo', edgecolor='none')
     ax3.set_title('Recovered Individuals (R)'); ax3.set_xlabel('Location (x)'); ax3.set_ylabel('Time (t)')
     ax3.view_init(elev=elev_angle, azim=azim_angle)
+    fig.colorbar(surf3, ax=ax3, shrink=0.5, aspect=10, pad=0.1, label='People')
 
     ax4 = fig.add_subplot(2, 2, 4, projection='3d')
-    ax4.plot_surface(X, T_mesh, B, cmap='turbo', edgecolor='none')
+    surf4 = ax4.plot_surface(X, T_mesh, B, cmap='turbo', edgecolor='none')
     ax4.set_title('Pathogen (B)'); ax4.set_xlabel('Location (x)'); ax4.set_ylabel('Time (t)')
     ax4.view_init(elev=elev_angle, azim=azim_angle)
+    fig.colorbar(surf4, ax=ax4, shrink=0.5, aspect=10, pad=0.1, label='cells/mL')
 
-    fig.supxlabel(f'v = {v}', fontsize=16)
     plt.tight_layout()
     plt.show()
+
+
 
 
 def spatial_accuracy_check(L, T, nx):
