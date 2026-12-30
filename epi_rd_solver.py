@@ -17,15 +17,15 @@ zi = 300            #base shedding rate of infected hosts (10 per day = 300 - Wa
 g1 = .05            #Seasonal fluctuation amplitude of bacteria growth (Wu 2024)
 g0 = 0.5            #intrinsic growth rate of the waterborne pathogen (Wu 2024)
 K = 2000000.0       #carrying capacity (Wang 2022)
-d = 0.1             #pathogen diffusion rate (Wang 2022)
-v = 0               #pathogen advection rate 
+d = 0.1             #pathogen diffusion rate (Wang 2022) .05 / .1 / .5 / 1.0
+v = 1.2             #pathogen advection rate 
                         #tested at v = 0, .1 , 1.2 (Wang 2022)                   
 
 
 #Diffusion rates (Wang 2022)
-c1 = 1.0  #succeptible 
-c2 = 0.5  #infected
-c3 = 0.8  #recovered
+c1 = 1.0  #succeptible .5 / 1.0 / 2.0
+c2 = 0.5  #infected .25 / .5 / 1.0   
+c3 = 0.8  #recovered .4 / .8 / 1.6
 
 def Reaction1(S, I, B, alpha_t, beta_t):
     return Lambda - alpha_t*S*B - beta_t*S*I - mu*S
@@ -53,7 +53,6 @@ def FiniteDiffSolver(L, T, nx):
     dt_max = 0.4 * (dx**2) / max_diffusion
     nt = int(T / dt_max) + 1
 
-    
     #time array
     dt = T / nt
     t_array = np.linspace(0, T, nt)
@@ -66,9 +65,6 @@ def FiniteDiffSolver(L, T, nx):
 
     # Spatial grid for initial conditions
     x = np.linspace(0, L, nx)
-    
-    # H_x = 0.5 + 0.25 * np.cos(2 * x)
-    H_x = np.ones(nx)
 
     # Initial Conditions (Wang 2022) pg 16
     S[0, :] = (Lambda / mu) - 500 * np.cos(2 * x) 
@@ -78,22 +74,20 @@ def FiniteDiffSolver(L, T, nx):
     
     #Temporal Loop 
     for n in range(nt - 1):
-        #Seasonality Function
-        # T_t = 0.5 + 0.25 * np.sin(2 * np.pi * t_array[n] / 12.0) #Wang 2022 pg 15
-        T_t = 1.0
+        #constant parameters
+        # H_x = np.ones(nx)
+        # T_t = 1.0
+        # g_t = g0
 
-        # m_I = I[n, :] / (I[n, :] + M) # Wang 2022 pg 16
-        # alpha_t = alpha * (1 - b_factor * m_I) * H_x * T_t 
-        # beta_t = beta * (1 - b_factor * m_I) * H_x * T_t #Wu 2024
-        # zi_t = zi * (1 - b_factor * m_I) * H_x * T_t #Wang 2022
-        # g_t = g0 + 0.5 * np.sin(np.pi * t_array[n] / 6.0) #Wang 2022 
+        # seasonal variation (spatial-temporal)
+        H_x = 0.5 - 0.25 * np.cos(2 * x)
+        T_t = 0.5 - 0.25 * np.sin(2 * np.pi * t_array[n] / 12.0) #Wang 2022 pg 15
+        g_t = g0 + g1 * np.sin(np.pi * t_array[n] / 6.0) #Wang 2022 / Wu 2024 (pg 15)
 
         #Effective rates
         alpha_t = alpha * H_x * T_t
         beta_t = beta * H_x * T_t #Wu 2024 pg 30
         zi_t = zi * H_x * T_t #Wang 2022
-        # g_t = g0 + g1 * np.sin(np.pi * t_array[n] / 6.0) #Wang 2022 / Wu 2024 (pg 15)
-        g_t = g0
 
         #Spatial Update for interior nodes (1 to nx-2)
         dS = c1 * (S[n, 2:] - 2*S[n, 1:-1] + S[n, :-2]) / (dx**2) + Reaction1(S[n, 1:-1], I[n, 1:-1], B[n, 1:-1], alpha_t[1:-1], beta_t[1:-1])
@@ -120,14 +114,14 @@ def FiniteDiffSolver(L, T, nx):
         #Apply Pathogen Boundary Conditions
         B[n+1, 0] = (4*d*B[n+1, 1] - d*B[n+1, 2]) / (3*d + 2*dx*v)
         B[n+1, -1] = (4*d*B[n+1, -2] - d*B[n+1, -3]) / (3*d - 2*dx*v)
-    
+        
     return S, I, R, B, t_array
 
 
 
 def graphResults(L, nx, S, I, R, B, t_array):
     """
-    Plots the 2D arrays from the numerical method as 3D graphs with colorbars
+    Plots the 2D arrays from the numerical method as 3D graphs with side colorbars.
     """
     x = np.linspace(0, L, nx)
     X, T_mesh = np.meshgrid(x, t_array)
@@ -135,33 +129,28 @@ def graphResults(L, nx, S, I, R, B, t_array):
     fig = plt.figure(figsize=(11, 8))
     elev_angle, azim_angle = 30, -135
 
-    ax1 = fig.add_subplot(2, 2, 1, projection='3d')
-    surf1 = ax1.plot_surface(X, T_mesh, S, cmap='turbo', edgecolor='none')
-    ax1.set_title('Susceptible Individuals (S)'); ax1.set_xlabel('Location (x)'); ax1.set_ylabel('Time (t)')
-    ax1.view_init(elev=elev_angle, azim=azim_angle)
-    fig.colorbar(surf1, ax=ax1, shrink=0.5, aspect=10, pad=0.1, label='People')
+    subplots_info = [
+        (S, 'Susceptible Individuals (S)', 'People'),
+        (I, 'Infected Individuals (I)', 'People'),
+        (R, 'Recovered Individuals (R)', 'People'),
+        (B, 'Pathogen (B)', 'cells/mL')
+    ]
 
-    ax2 = fig.add_subplot(2, 2, 2, projection='3d')
-    surf2 = ax2.plot_surface(X, T_mesh, I, cmap='turbo', edgecolor='none')
-    ax2.set_title('Infected Individuals (I)'); ax2.set_xlabel('Location (x)'); ax2.set_ylabel('Time (t)')
-    ax2.view_init(elev=elev_angle, azim=azim_angle)
-    fig.colorbar(surf2, ax=ax2, shrink=0.5, aspect=10, pad=0.1, label='People')
+    for idx, (data, title, unit_label) in enumerate(subplots_info, start=1):
+        ax = fig.add_subplot(2, 2, idx, projection='3d')
+        surf = ax.plot_surface(X, T_mesh, data, cmap='turbo', edgecolor='none')
+        ax.set_title(title, fontsize=11, fontweight='bold', pad=8)
+        ax.set_xlabel('Location (x)', labelpad=6)
+        ax.set_ylabel('Time (t)', labelpad=6)
+        ax.view_init(elev=elev_angle, azim=azim_angle)
 
-    ax3 = fig.add_subplot(2, 2, 3, projection='3d')
-    surf3 = ax3.plot_surface(X, T_mesh, R, cmap='turbo', edgecolor='none')
-    ax3.set_title('Recovered Individuals (R)'); ax3.set_xlabel('Location (x)'); ax3.set_ylabel('Time (t)')
-    ax3.view_init(elev=elev_angle, azim=azim_angle)
-    fig.colorbar(surf3, ax=ax3, shrink=0.5, aspect=10, pad=0.1, label='People')
+        cbar = fig.colorbar(surf, ax=ax, shrink=0.52, aspect=11, pad=0.12)
+        cbar.set_label(unit_label, fontsize=9)
+        cbar.ax.tick_params(labelsize=8)
 
-    ax4 = fig.add_subplot(2, 2, 4, projection='3d')
-    surf4 = ax4.plot_surface(X, T_mesh, B, cmap='turbo', edgecolor='none')
-    ax4.set_title('Pathogen (B)'); ax4.set_xlabel('Location (x)'); ax4.set_ylabel('Time (t)')
-    ax4.view_init(elev=elev_angle, azim=azim_angle)
-    fig.colorbar(surf4, ax=ax4, shrink=0.5, aspect=10, pad=0.1, label='cells/mL')
-
-    plt.tight_layout()
+    fig.subplots_adjust(left=0.05, right=0.95, bottom=0.07, top=0.93, wspace=0.38, hspace=0.28)
+    
     plt.show()
-
 
 
 
