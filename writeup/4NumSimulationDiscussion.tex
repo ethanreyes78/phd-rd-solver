@@ -77,68 +77,50 @@ To start, the susceptible initial condition used was chosen to again account for
 \end{figure}
 
 \subsection{Impact of Human Diffusion Rates}
-% SUGGESTED TOPIC: Constant-parameter simulations varying human mobility (c1, c2, c3) simultaneously at 50%, 100%, and 200% (with v=0, d=0.1). Discuss how faster human movement smooths out the initial spatial pockets of S, I, and R over time.
 
-% 50% Human Diffusion
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{Images/const_c50.png}
-    \caption{Human diffusion at $50\%$ of baseline ($c_1 = 0.5, c_2 = 0.25, c_3 = 0.4$)}
-    \label{fig:c50const}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Images/const_c50.png}
+        \caption{$50\%$ diffusion ($c_1=0.5, c_2=0.25, c_3=0.4$)}
+        \label{fig:c50_const}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Images/const_c200.png}
+        \caption{$200\%$ diffusion ($c_1=2.0, c_2=1.0, c_3=1.6$)}
+        \label{fig:c200_const}
+    \end{subfigure}
+    %\caption{Impact of varying human diffusion rates ($50\%$ vs. $200\%$ of baseline) with fixed moderate advection ($v = 0.7$) and pathogen diffusion ($d = 0.1$). Compare with the $100\%$ baseline in Figure~\ref{fig:v0_7_const}.}
+    \label{fig:human_diffusion_const}
 \end{figure}
 
-% 100% Human Diffusion (Baseline)
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{Images/const_c100.png}
-    \caption{Human diffusion at $100\%$ baseline ($c_1 = 1.0, c_2 = 0.5, c_3 = 0.8$)}
-    \label{fig:c100const}
-\end{figure}
-
-% 200% Human Diffusion
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{Images/const_c200.png}
-    \caption{Human diffusion at $200\%$ of baseline ($c_1 = 2.0, c_2 = 1.0, c_3 = 1.6$)}
-    \label{fig:c200const}
-\end{figure}
 
 
 
 \subsection{Impact of Pathogen Diffusion Rate}
-% SUGGESTED TOPIC: Constant-parameter simulations varying waterborne pathogen diffusion d (e.g., d = 0.05, 0.1, 0.5) with v=0 and baseline human diffusion. Discuss how higher bacterial diffusion spreads B outward from initial hotspots and affects downstream/neighboring infection levels.
 
-% Low Pathogen Diffusion (d = 0.05)
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.92\textwidth]{Images/const_d0_05.png}
-    \caption{Low pathogen diffusion ($d = 0.05$)}
-    \label{fig:d0_05const}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Images/const_d0_05.png}
+        \caption{Low pathogen diffusion ($d = 0.05$)}
+        \label{fig:d0_05_const}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Images/const_d0_5.png}
+        \caption{High pathogen diffusion ($d = 0.5$)}
+        \label{fig:d0_5_const}
+    \end{subfigure}
+    %\caption{Impact of varying pathogen diffusion rates ($d = 0.05$ vs. $d = 0.5$) with fixed moderate advection ($v = 0.7$) and baseline human diffusion ($c_1 = 1.0, c_2 = 0.5, c_3 = 0.8$). Compare with the baseline ($d = 0.1$) in Figure~\ref{fig:v0_7_const}.}
+    \label{fig:pathogen_diffusion_const}
 \end{figure}
 
-% Baseline Pathogen Diffusion (d = 0.1)
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{Images/const_d0_1.png}
-    \caption{Baseline pathogen diffusion ($d = 0.1$)}
-    \label{fig:d0_1const}
-\end{figure}
-
-% High Pathogen Diffusion (d = 0.5)
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{Images/const_d0_5.png}
-    \caption{High pathogen diffusion ($d = 0.5$)}
-    \label{fig:d0_5const}
-\end{figure}
-
-% Optional: Very High Pathogen Diffusion (d = 1.0)
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.92\textwidth]{Images/const_d1_0.png}
-    \caption{Very high pathogen diffusion ($d = 1.0$)}
-    \label{fig:d1_0const}
-\end{figure}
 
 
 \subsection{Impact of Spatiotemporal Heterogeneity and Seasonality}
@@ -172,7 +154,6 @@ In our model, $g$ represents the intrinsic growth rate of the waterborne pathoge
         \caption{Results for slow river flow $v = 0.1$}
         \label{fig:v0.1_seasonal}
     \end{subfigure}
-
     \label{fig:advection_slow_seasonal}
     %\caption{Spatiotemporal evolution of the cholera model under stagnant ($v=0.0$) and slow-flowing ($v=0.1$) conditions.}
 \end{figure}
