@@ -38,8 +38,9 @@ Finally we present the initial conditions used in our simulation:
 To start, the susceptible initial condition used was chosen to again account for spatial heterogeneity throughout the simulated length of the river. In other words, this simulates different pockets or clusters of susceptible individuals along the river. We translate the three full cycles of $\cos(2x)$ on its domain $0 \leq x \leq 3\pi$ to simulate three distinct locations of infection at $t = 0$ which will then be moved downward with advection. Since, we are $t=0$ we naturally assume there to be 0 recovered individuals to start. Next, we use the same $\cos(2x)$ to simulated slightly more concentration of the pathogen in the water where infected individuals are located. 
 
 
-\subsection{Impact of Advection on Spatial-Temporal Dynamics}
-% SUGGESTED TOPIC: Constant-parameter simulations varying river flow v in {0, 0.1, 0.7, 1.2} (with c1=1.0, c2=0.5, c3=0.8, d=0.1). Explain the colorbars (population/concentration magnitude) and show how advection shifts the pathogen and infection downstream toward x = 3\pi without seasonal waves.
+\subsection{Impact of Advection on Spatiotemporal Dynamics}
+In this subsection, we fix all parameters except the pathogen advection rate (\(v\)). Specifically, we simulate the model with \(v = 0.0, 0.1, 0.7,\) and \(1.2\), which represent stagnant water, slow, moderate, and fast river flow, respectively. To isolate the physical effects of river flow, we use spatially homogeneous and time-invariant coefficients for our forcing functions (\(H(x) = 1\), \(T(t) = 1\), and \(g(t) = g_0\)). Doing so represents a uniform environment where transmission is fixed at maximum capacity everywhere all year. Across the simulation heatmaps, cool colors (blue and cyan) indicate low population densities or bacterial concentrations, whereas warm colors (yellow, orange, and red) denote outbreak peaks. Throughout our analysis, moderate river flow (\(v = 0.7\)) serves as the baseline for comparison in the subsequent subsections.
+
 \begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.48\textwidth}
@@ -55,8 +56,11 @@ To start, the susceptible initial condition used was chosen to again account for
         \caption{Results for slow river flow $(v = 0.1)$}
         \label{fig:v0.1_const}
     \end{subfigure}
+    \caption{}
     \label{fig:advection_slow_const}
 \end{figure}
+
+Looking at Figure~\ref{fig:v0_const}, we see that with no water flow (\(v = 0.0\)), there is nothing to carry the bacteria downstream. The three initial pockets of infection established by our initial condition, \(\cos(2x)\), remain anchored in place. Essentially, our simulation shows that cholera remains a purely local outbreak in stagnant water: bacteria multiply where infected individuals shed them, and each community along the river experiences isolated peaks until local susceptible individuals are depleted. When a slow river flow (\(v = 0.1\)) is introduced, we notice the three vertical ridges tilt slightly to the right as time progresses (Figure~\ref{fig:v0.1_const}). Because the river current is mild, outbreaks still occur primarily near the original hotspots with only slight downstream drift.
 
 \begin{figure}[H]
     \centering
@@ -73,10 +77,13 @@ To start, the susceptible initial condition used was chosen to again account for
         \caption{Results for fast river flow $(v = 1.2)$}
         \label{fig:v1.2_const}
     \end{subfigure}
+    \caption{}
     \label{fig:advection_fast_const}
 \end{figure}
 
+Increasing to a moderate river flow (\(v = 0.7\)) produces a pronounced spatial shift. The current is now strong enough to push the bacteria from the upstream portion of the river downstream faster than it can accumulate locally, as seen by the yellow and red hotspots shifting toward the right boundary at \(x = 3\pi\) (Figure~\ref{fig:v0_7_const}). Because fresh water continuously flushes the upper reach of the domain, individuals upstream remain largely spared from infection. Consequently, individuals located downstream are affected by both local shedding and the pathogen load transported downriver. Finally, under fast river flow (\(v = 1.2\)), the current leaves almost no time for the pathogen to multiply upstream and sweeps the bacteria to the boundary, creating an intense, narrow spike at the downstream edge (Figure~\ref{fig:v1.2_const}). Because we impose a no-flux boundary condition (\(\partial_x B = 0\) at \(x = 3\pi\)), the bacteria cannot exit the river segment, which can be physically interpreted as a dam or reservoir that traps the waterborne pathogen.
 \subsection{Impact of Human Diffusion Rates}
+In this subsection, we discuss the results of varying our three human diffusion rates: susceptible, infected, and recovered individuals. We examine two different levels of diffusivity, 50\% and 200\%, which we can interpret as mobility. For these simulations, we set the pathogen advection rate to a moderate flow, \(v = 0.7\), and fix all other parameters. We also note that a graph of 100\% mobility can be seen in Figure \ref{fig:v0_7_const}, which is our baseline for comparison.
 
 \begin{figure}[H]
     \centering
@@ -93,15 +100,15 @@ To start, the susceptible initial condition used was chosen to again account for
         \caption{$200\%$ diffusion ($c_1=2.0, c_2=1.0, c_3=1.6$)}
         \label{fig:c200_const}
     \end{subfigure}
-    %\caption{Impact of varying human diffusion rates ($50\%$ vs. $200\%$ of baseline) with fixed moderate advection ($v = 0.7$) and pathogen diffusion ($d = 0.1$). Compare with the $100\%$ baseline in Figure~\ref{fig:v0_7_const}.}
+    \caption{}
     \label{fig:human_diffusion_const}
 \end{figure}
 
-
-
+At 50\% diffusion, we see that the infection remains localized along the river as shown by the well-defined periodic shape of \(S\), \(I\), and \(R\) in Figure \ref{fig:c50_const}. Since individuals are moving at 50\% of their normal rate, there is less disease spread between individuals and hence the periodic shape of the graphs. Comparatively, at 200\% movement, we see moderate smoothing of the periodic shape along the river (Figure \ref{fig:c200_const}). Since there is high mobility of individuals, there are no longer dense pockets of outbreak since individuals are also moving upstream, not just downstream. Finally, we note that since we are using the same pathogen advection rate, \(v = 0.7\), the graph of \(B\) is nearly identical in both simulations as expected.
 
 \subsection{Impact of Pathogen Diffusion Rate}
 
+In this subsection, we analyze the results of low $(d=0.05)$ and high $(d=0.5)$ pathogen diffusion rates compared to our baseline of d = 0.1 (Figure \ref{fig:v0_7_const}). Specifically, we simulate low diffusion as half the baseline and high diffusion as five times the baseline to analyze how quickly cholera spreads and disperses through the water. For these simulations, we again fix all other parameters and use a moderate advection rate of $v=0.7$ to isolate the impact of pathogen diffusion. With a baseline of $d = 0.1$ we simulate low diffusion as half the baseline and use a 500\% increase for our high difusion. Specifically, we analyze the speed at which Cholera spreads and disperses through the water at these rates. 
 \begin{figure}[H]
     \centering
     \begin{subfigure}[b]{0.48\textwidth}
@@ -117,13 +124,13 @@ To start, the susceptible initial condition used was chosen to again account for
         \caption{High pathogen diffusion ($d = 0.5$)}
         \label{fig:d0_5_const}
     \end{subfigure}
-    %\caption{Impact of varying pathogen diffusion rates ($d = 0.05$ vs. $d = 0.5$) with fixed moderate advection ($v = 0.7$) and baseline human diffusion ($c_1 = 1.0, c_2 = 0.5, c_3 = 0.8$). Compare with the baseline ($d = 0.1$) in Figure~\ref{fig:v0_7_const}.}
+    \caption{}
     \label{fig:pathogen_diffusion_const}
 \end{figure}
 
 
 
-\subsection{Impact of Spatiotemporal Heterogeneity and Seasonality}
+\subsection{Impact of Spatiotemporal Seasonality}
 % SUGGESTED TOPIC: Re-introducing space-dependent clustering H(x) and seasonal climate oscillations T(t_n), g(t_n) across varying advection rates v.
 
 Since the temporal domain of the simulation is a full year, $0 \leq t \leq 12$, we introduce a seasonality function to realistically model the seasonal osculations due to climate events. Furthermore, we apply the rates of $\alpha, \beta, \xi, $ and $g$ to function function used to properly simulate seasonality and spatial heterogeneity.  
@@ -154,8 +161,9 @@ In our model, $g$ represents the intrinsic growth rate of the waterborne pathoge
         \caption{Results for slow river flow $v = 0.1$}
         \label{fig:v0.1_seasonal}
     \end{subfigure}
+    \caption{}
     \label{fig:advection_slow_seasonal}
-    %\caption{Spatiotemporal evolution of the cholera model under stagnant ($v=0.0$) and slow-flowing ($v=0.1$) conditions.}
+
 \end{figure}
 For Figure \ref{fig:advection_slow_seasonal} we see the result off two values of $v= 0, \, 0.1$ tested in our simulation. These values were chosen to simulate stagnant water flow and slow-flowing water in the river respectively. As we can see from the 3-D graphs, they both share similar traits. For example, the spatial grid sees vary little variation as $x$ moves from $0$ to $3\pi$ towards the beginning and the end of the temporal domain. We can also see waves in the susceptible graphs as well as obvious peaks and valleys in the graphs midway through the simulated year, $t = 6$. Spatially, these occur along 4 different locations along the river. The most notable difference is in the graphs between both graphs of the pathogen at $v=0$ and $v=0.1$. The susceptible graph and infected graphs are inversely related. The graph of susceptible individuals drops significantly as time progresses while recovered individuals increases significantly as time increases. We expect these basic results as they serve as a control for the simulation. 
 
